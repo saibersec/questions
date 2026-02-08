@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUESTIONS TEST - Member Portal</title>
+    
+    <style>
+        /* ============================================
+           GLOBAL STYLES & CSS VARIABLES
+           ============================================ */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Color Palette - Hacker Theme */
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #0f1419;
+            --bg-card: #1a1f2e;
+            --bg-elevated: #151b26;
+            
+            --color-neon-green: #00ff88;
+            --color-neon-cyan: #00d4ff;
+            --color-neon-pink: #ff006e;
+            --color-white: #ffffff;
+            --color-gray-100: #e5e7eb;
+            --color-gray-200: #d1d5db;
+            --color-gray-400: #9ca3af;
+            --color-gray-600: #4b5563;
+            --color-gray-800: #1f2937;
+            
+            --color-error: #ff4444;
+            --color-success: var(--color-neon-green);
+            
+            /* Typography */
+            --font-mono: 'Courier New', 'Consolas', monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            
+            /* Spacing */
+            --spacing-xs: 0.5rem;
+            --spacing-sm: 1rem;
+            --spacing-md: 1.5rem;
+            --spacing-lg: 2rem;
+            --spacing-xl: 3rem;
+            
+            /* Effects */
+            --glow-green: 0 0 20px rgba(0, 255, 136, 0.5);
+            --glow-cyan: 0 0 20px rgba(0, 212, 255, 0.5);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.5);
+            
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        body {
+            font-family: var(--font-mono);
+            background: var(--bg-primary);
+            color: var(--color-gray-100);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ============================================
+           ANIMATED GRID BACKGROUND
+           ============================================ */
+
+        .grid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .grid-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(0, 255, 136, 0.05) 0%,
+                transparent 70%
+            );
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        /* Scanline effect */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0, 255, 136, 0.02) 50%
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 1;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+
+        /* ============================================
+           PAGE MANAGEMENT
+           ============================================ */
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* ============================================
+           LOGIN PAGE STYLES
+           ============================================ */
+
+        .login-body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: var(--spacing-md);
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Logo Container */
+        .logo-container {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .glitch-text {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--color-neon-green);
+            text-transform: uppercase;
+            letter-spacing: 0.3rem;
+            position: relative;
+            text-shadow: 
+                0 0 10px var(--color-neon-green),
+                0 0 20px var(--color-neon-green),
+                0 0 30px var(--color-neon-green);
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% {
+                text-shadow: 
+                    0 0 10px var(--color-neon-green),
+                    0 0 20px var(--color-neon-green);
+            }
+            25% {
+                text-shadow: 
+                    -2px 0 var(--color-neon-cyan),
+                    2px 0 var(--color-neon-pink);
+            }
+            50% {
+                text-shadow: 
+                    0 0 10px var(--color-neon-green),
+                    0 0 20px var(--color-neon-green);
+            }
+            75% {
+                text-shadow: 
+                    2px 0 var(--color-neon-cyan),
+                    -2px 0 var(--color-neon-pink);
+            }
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--color-neon-cyan);
+            letter-spacing: 0.2rem;
+            margin-top: var(--spacing-sm);
+        }
+
+        /* Terminal Container */
+        .terminal-container {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .terminal-header {
+            background: var(--bg-elevated);
+            padding: var(--spacing-sm);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.1);
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .terminal-buttons span {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .btn-red { background: #ff5f56; }
+        .btn-yellow { background: #ffbd2e; }
+        .btn-green { background: #27c93f; }
+
+        .terminal-title {
+            font-size: 0.85rem;
+            color: var(--color-neon-green);
+            letter-spacing: 0.1rem;
+        }
+
+        .terminal-body {
+            padding: var(--spacing-lg);
+        }
+
+        .terminal-prompt {
+            color: var(--color-gray-400);
+            font-size: 0.85rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .cursor-blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Login Form */
+        .login-form {
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .form-group {
+            margin-bottom: var(--spacing-md);
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--color-neon-cyan);
+            font-size: 0.75rem;
+            letter-spacing: 0.15rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .label-icon {
+            color: var(--color-neon-green);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: var(--bg-secondary);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 4px;
+            transition: all var(--transition-normal);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--color-neon-green);
+            box-shadow: var(--glow-green);
+        }
+
+        .input-prefix {
+            padding: 0 var(--spacing-sm);
+            color: var(--color-neon-green);
+            font-weight: bold;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: var(--spacing-sm);
+            color: var(--color-white);
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--color-gray-600);
+        }
+
+        /* Error Message */
+        .error-message {
+            display: none;
+            background: rgba(255, 68, 68, 0.1);
+            border: 1px solid var(--color-error);
+            border-radius: 4px;
+            padding: var(--spacing-sm);
+            margin-bottom: var(--spacing-md);
+            color: var(--color-error);
+            font-size: 0.85rem;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .error-message.show {
+            display: flex;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-neon-green), var(--color-neon-cyan));
+            border: none;
+            border-radius: 4px;
+            padding: var(--spacing-md);
+            color: var(--bg-primary);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 0.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-sm);
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-submit:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow-green);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-text, .btn-icon {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Terminal Status */
+        .terminal-status {
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-xs);
+            padding-top: var(--spacing-md);
+            border-top: 1px solid rgba(0, 255, 136, 0.1);
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 0.75rem;
+            color: var(--color-gray-400);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--color-neon-green);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        .text-green { color: var(--color-neon-green); }
+        .text-cyan { color: var(--color-neon-cyan); }
+
+        /* Login Footer */
+        .login-footer {
+            text-align: center;
+            margin-top: var(--spacing-lg);
+        }
+
+        .footer-text {
+            color: var(--color-neon-green);
+            font-size: 0.85rem;
+            letter-spacing: 0.15rem;
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .footer-subtext {
+            color: var(--color-gray-600);
+            font-size: 0.7rem;
+        }
+
+        /* ============================================
+           GALLERY PAGE STYLES
+           ============================================ */
+
+        .gallery-body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Gallery Header */
+        .gallery-header {
+            position: sticky;
+            top: 0;
+            background: var(--bg-card);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            padding: var(--spacing-md) 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-small {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .logo-icon {
+            font-size: 1.5rem;
+            color: var(--color-neon-green);
+        }
+
+        .logo-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 0.2rem;
+            color: var(--color-white);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            color: var(--color-gray-400);
+            font-size: 0.85rem;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--color-neon-green);
+            border-radius: 50%;
+            animation: pulse-dot 2s infinite;
+        }
+
+        .btn-logout {
+            background: transparent;
+            border: 1px solid var(--color-neon-green);
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            color: var(--color-neon-green);
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            letter-spacing: 0.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: all var(--transition-normal);
+        }
+
+        .btn-logout:hover {
+            background: var(--color-neon-green);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+        }
+
+        /* Gallery Main */
+        .gallery-main {
+            flex: 1;
+            padding: var(--spacing-xl) 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .gallery-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 var(--spacing-md);
+        }
+
+        /* Gallery Intro */
+        .gallery-intro {
+            text-align: center;
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .gallery-title {
+            font-size: 2.5rem;
+            color: var(--color-white);
+            letter-spacing: 0.2rem;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .title-bracket {
+            color: var(--color-neon-green);
+        }
+
+        .gallery-description {
+            color: var(--color-gray-400);
+            font-size: 0.95rem;
+            letter-spacing: 0.1rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .desc-icon {
+            color: var(--color-neon-cyan);
+        }
+
+        /* Tab Navigation */
+        .tab-navigation {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 4px;
+            padding: var(--spacing-md) var(--spacing-xl);
+            color: var(--color-gray-400);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            letter-spacing: 0.15rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .tab-btn::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--color-neon-green);
+            transform: scaleX(0);
+            transition: transform var(--transition-normal);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--color-neon-green);
+            color: var(--color-white);
+        }
+
+        .tab-btn.active {
+            border-color: var(--color-neon-green);
+            color: var(--color-neon-green);
+            background: rgba(0, 255, 136, 0.05);
+        }
+
+        .tab-btn.active::before {
+            transform: scaleX(1);
+        }
+
+        .tab-icon {
+            color: var(--color-neon-cyan);
+            transition: transform var(--transition-normal);
+        }
+
+        .tab-btn.active .tab-icon {
+            color: var(--color-neon-green);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Stats */
+        .section-stats {
+            display: flex;
+            justify-content: center;
+            gap: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+            font-size: 0.85rem;
+        }
+
+        .stat-label {
+            color: var(--color-gray-600);
+        }
+
+        .stat-value {
+            color: var(--color-neon-cyan);
+            font-weight: bold;
+        }
+
+        /* Gallery Grid */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: var(--spacing-lg);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .gallery-item {
+            background: var(--bg-card);
+            border: 1px solid rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            position: relative;
+        }
+
+        .gallery-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--color-neon-green), var(--color-neon-cyan));
+            transform: scaleX(0);
+            transition: transform var(--transition-normal);
+        }
+
+        .gallery-item:hover::before {
+            transform: scaleX(1);
+        }
+
+        .gallery-item:hover {
+            border-color: var(--color-neon-green);
+            transform: translateY(-8px);
+            box-shadow: 0 12px 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .gallery-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 75%;
+            overflow: hidden;
+            background: var(--bg-secondary);
+        }
+
+        .gallery-image-wrapper img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform var(--transition-slow);
+        }
+
+        .gallery-item:hover .gallery-image-wrapper img {
+            transform: scale(1.1);
+        }
+
+        .gallery-item-info {
+            padding: var(--spacing-md);
+        }
+
+        .gallery-item-title {
+            font-size: 1rem;
+            color: var(--color-white);
+            margin-bottom: var(--spacing-xs);
+            letter-spacing: 0.05rem;
+        }
+
+        .gallery-item-description {
+            font-size: 0.8rem;
+            color: var(--color-gray-400);
+            line-height: 1.4;
+        }
+
+        /* Loading & Empty States */
+        .loading-state,
+        .empty-state {
+            display: none;
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--color-gray-400);
+        }
+
+        .loading-state.show,
+        .empty-state.show {
+            display: block;
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 136, 0.1);
+            border-top-color: var(--color-neon-green);
+            border-radius: 50%;
+            margin: 0 auto var(--spacing-md);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.5;
+        }
+
+        .empty-subtext {
+            font-size: 0.75rem;
+            color: var(--color-gray-600);
+            margin-top: var(--spacing-xs);
+        }
+
+        /* ============================================
+           IMAGE MODAL
+           ============================================ */
+
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1000;
+        }
+
+        .image-modal.show {
+            display: block;
+        }
+
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 26, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--spacing-xl);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: var(--spacing-md);
+            right: var(--spacing-md);
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--color-neon-green);
+            border-radius: 50%;
+            color: var(--color-neon-green);
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-normal);
+            z-index: 1001;
+        }
+
+        .modal-close:hover {
+            background: var(--color-neon-green);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-green);
+            transform: rotate(90deg);
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background: var(--bg-card);
+            border: 1px solid var(--color-neon-cyan);
+            border-radius: 50%;
+            color: var(--color-neon-cyan);
+            font-size: 2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-normal);
+            z-index: 1001;
+        }
+
+        .modal-prev { left: var(--spacing-md); }
+        .modal-next { right: var(--spacing-md); }
+
+        .modal-nav:hover {
+            background: var(--color-neon-cyan);
+            color: var(--bg-primary);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .modal-nav:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .modal-content {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: var(--spacing-lg);
+        }
+
+        .modal-image-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            max-height: 70vh;
+        }
+
+        .modal-image-wrapper img {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 8px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .modal-info {
+            text-align: center;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--color-white);
+            margin-bottom: var(--spacing-sm);
+            letter-spacing: 0.1rem;
+        }
+
+        .modal-description {
+            color: var(--color-gray-400);
+            font-size: 0.9rem;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .modal-meta {
+            color: var(--color-neon-cyan);
+            font-size: 0.75rem;
+        }
+
+        /* Gallery Footer */
+        .gallery-footer {
+            background: var(--bg-card);
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+            padding: var(--spacing-md);
+            text-align: center;
+            color: var(--color-gray-600);
+            font-size: 0.75rem;
+            letter-spacing: 0.1rem;
+        }
+
+        /* ============================================
+           RESPONSIVE DESIGN
+           ============================================ */
+
+        @media (max-width: 768px) {
+            .glitch-text {
+                font-size: 2rem;
+                letter-spacing: 0.2rem;
+            }
+            
+            .gallery-title {
+                font-size: 1.8rem;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: var(--spacing-md);
+            }
+            
+            .header-container {
+                flex-direction: column;
+                gap: var(--spacing-sm);
+            }
+            
+            .user-info {
+                display: none;
+            }
+            
+            .modal-container {
+                padding: var(--spacing-md);
+            }
+            
+            .modal-close,
+            .modal-nav {
+                width: 40px;
+                height: 40px;
+                font-size: 1.5rem;
+            }
+            
+            .modal-image-wrapper {
+                max-height: 60vh;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .gallery-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background effects -->
+    <div class="grid-background"></div>
+    <div class="scanline"></div>
+
+    <!-- ============================================
+         LOGIN PAGE
+         ============================================ -->
+    <div id="loginPage" class="page active">
+        <div class="login-body">
+            <div class="login-wrapper">
+                <div class="logo-container">
+                    <h1 class="glitch-text" data-text="SECURE GALLERY">SECURE GALLERY</h1>
+                    <div class="subtitle">// ACCESS RESTRICTED</div>
+                </div>
+                
+                <div class="terminal-container">
+                    <div class="terminal-header">
+                        <div class="terminal-buttons">
+                            <span class="btn-red"></span>
+                            <span class="btn-yellow"></span>
+                            <span class="btn-green"></span>
+                        </div>
+                        <div class="terminal-title">root@gallery:~$</div>
+                    </div>
+                    
+                    <div class="terminal-body">
+                        <div class="terminal-prompt">
+                            <span class="prompt-text">> Initializing authentication protocol...</span>
+                            <span class="cursor-blink">_</span>
+                        </div>
+                        
+                        <form id="loginForm" class="login-form">
+                            <div class="form-group">
+                                <label for="username">
+                                    <span class="label-icon">●</span> USERNAME
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">></span>
+                                    <input 
+                                        type="text" 
+                                        id="username" 
+                                        name="username" 
+                                        placeholder="Enter your username..."
+                                        autocomplete="off"
+                                        required
+                                    >
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="password">
+                                    <span class="label-icon">●</span> PASSWORD
+                                </label>
+                                <div class="input-wrapper">
+                                    <span class="input-prefix">></span>
+                                    <input 
+                                        type="password" 
+                                        id="password" 
+                                        name="password" 
+                                        placeholder="Enter your password..."
+                                        autocomplete="off"
+                                        required
+                                    >
+                                </div>
+                            </div>
+                            
+                            <div id="errorMessage" class="error-message">
+                                <span class="error-icon">!</span>
+                                <span id="errorText"></span>
+                            </div>
+                            
+                            <button type="submit" class="btn-submit">
+                                <span class="btn-text">AUTHENTICATE</span>
+                                <span class="btn-icon">→</span>
+                            </button>
+                        </form>
+                        
+                        <div class="terminal-status">
+                            <div class="status-line">
+                                <span class="status-dot"></span>
+                                <span>System Status: <span class="text-green">ONLINE</span></span>
+                            </div>
+                            <div class="status-line">
+                                <span class="status-dot"></span>
+                                <span>Security Level: <span class="text-cyan">MAXIMUM</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="login-footer">
+                    <p class="footer-text">AUTHORIZED ACCESS ONLY</p>
+                    <p class="footer-subtext">Unauthorized access attempts will be logged and reported</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         GALLERY PAGE
+         ============================================ -->
+    <div id="galleryPage" class="page">
+        <div class="gallery-body">
+            <header class="gallery-header">
+                <div class="header-container">
+                    <div class="header-left">
+                        <div class="logo-small">
+                            <span class="logo-icon">◈</span>
+                            <span class="logo-text">SECURE QUESTIONS</span>
+                        </div>
+                    </div>
+                    
+                    <div class="header-right">
+                        <div class="user-info">
+                            <span class="online-indicator"></span>
+                            <span class="username-display" id="usernameDisplay">member</span>
+                        </div>
+                        <button id="logoutBtn" class="btn-logout">
+                            <span>LOGOUT</span>
+                            <span class="logout-icon">⏻</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            
+            <main class="gallery-main">
+                <div class="gallery-container">
+                    <div class="gallery-intro">
+                        <h1 class="gallery-title">
+                            <span class="title-bracket"></span>
+                            PRIVACY
+                            <span class="title-bracket"></span>
+                        </h1>
+                        <p class="gallery-description">
+                            <span class="desc-icon">▸</span>
+                            Secure image repository / Access level: AUTHORIZED
+                        </p>
+                    </div>
+                    
+                    <!-- Tab Navigation -->
+                    <div class="tab-navigation">
+                        <button class="tab-btn active" data-tab="gallery">
+                            <span class="tab-icon">▸</span>
+                            NILAI
+                        </button>
+                        <button class="tab-btn" data-tab="nilai">
+                            <span class="tab-icon">▸</span>
+                            SOAL
+                        </button>
+                    </div>
+                    
+                    <!-- Tab Content: Gallery -->
+                    <div class="tab-content active" id="tabGallery">
+                        <div class="section-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">TOTAL ITEMS:</span>
+                                <span class="stat-value" id="totalGalleryImages">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">CATEGORY:</span>
+                                <span class="stat-value text-cyan">GENERAL</span>
+                            </div>
+                        </div>
+                        
+                        <div class="gallery-grid" id="galleryGrid"></div>
+                        
+                        <div id="loadingStateGallery" class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Loading gallery...</p>
+                        </div>
+                        
+                        <div id="emptyStateGallery" class="empty-state">
+                            <div class="empty-icon">📁</div>
+                            <p>No images in gallery section</p>
+                            <p class="empty-subtext">Add images to display here</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Tab Content: Nilai -->
+                    <div class="tab-content" id="tabNilai">
+                        <div class="section-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">TOTAL ITEMS:</span>
+                                <span class="stat-value" id="totalNilaiImages">0</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">CATEGORY:</span>
+                                <span class="stat-value text-cyan">GRADES</span>
+                            </div>
+                        </div>
+                        
+                        <div class="gallery-grid" id="nilaiGrid"></div>
+                        
+                        <div id="loadingStateNilai" class="loading-state">
+                            <div class="loading-spinner"></div>
+                            <p>Loading nilai...</p>
+                        </div>
+                        
+                        <div id="emptyStateNilai" class="empty-state">
+                            <div class="empty-icon">📊</div>
+                            <p>No images in nilai section</p>
+                            <p class="empty-subtext">Add grade images to display here</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <footer class="gallery-footer">
+                <p>SECURE GALLERY SYSTEM v2.0 // All rights reserved</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ============================================
+         IMAGE MODAL
+         ============================================ -->
+    <div id="imageModal" class="image-modal">
+        <div class="modal-overlay"></div>
+        <div class="modal-container">
+            <button class="modal-close" id="modalClose">
+                <span>×</span>
+            </button>
+            
+            <button class="modal-nav modal-prev" id="modalPrev">
+                <span>‹</span>
+            </button>
+            <button class="modal-nav modal-next" id="modalNext">
+                <span>›</span>
+            </button>
+            
+            <div class="modal-content">
+                <div class="modal-image-wrapper">
+                    <img id="modalImage" src="" alt="Gallery Image">
+                </div>
+                <div class="modal-info">
+                    <h3 class="modal-title" id="modalTitle"></h3>
+                    <p class="modal-description" id="modalDescription"></p>
+                    <div class="modal-meta">
+                        <span id="modalIndex"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+         JAVASCRIPT
+         ============================================ -->
+    <script>
+        // ============================================
+        // KONFIGURASI
+        // ============================================
+
+        const CONFIG = {
+            credentials: {
+                username: 'member',
+                password: 'anggot@cbt'
+            },
+            
+            storageKeys: {
+                authenticated: 'gallery_authenticated',
+                username: 'gallery_username'
+            },
+            
+            // Data gambar untuk GALLERY
+            galleryImages: [
+                {
+                    id: 1,
+                    src: 'nilai1.png',
+                    title: 'GALLERY IMAGE 001',
+                    description: 'Collection item / Category: General'
+                },
+                {
+                    id: 2,
+                    src: 'images/gallery/image2.jpg',
+                    title: 'GALLERY IMAGE 002',
+                    description: 'Collection item / Category: General'
+                },
+                {
+                    id: 3,
+                    src: 'images/gallery/image3.jpg',
+                    title: 'GALLERY IMAGE 003',
+                    description: 'Collection item / Category: General'
+                },
+                {
+                    id: 4,
+                    src: 'images/gallery/image4.jpg',
+                    title: 'GALLERY IMAGE 004',
+                    description: 'Collection item / Category: General'
+                },
+                {
+                    id: 5,
+                    src: 'images/gallery/image5.jpg',
+                    title: 'GALLERY IMAGE 005',
+                    description: 'Collection item / Category: General'
+                },
+                {
+                    id: 6,
+                    src: 'images/gallery/image6.jpg',
+                    title: 'GALLERY IMAGE 006',
+                    description: 'Collection item / Category: General'
+                }
+            ],
+            
+            // Data gambar untuk NILAI
+            nilaiImages: [
+                {
+                    id: 1,
+                    src: 'soal1.png',
+                    title: 'GRADE REPORT 001',
+                    description: 'Academic performance / Subject: Mathematics'
+                },
+                {
+                    id: 2,
+                    src: 'images/nilai/nilai2.jpg',
+                    title: 'GRADE REPORT 002',
+                    description: 'Academic performance / Subject: Science'
+                },
+                {
+                    id: 3,
+                    src: 'images/nilai/nilai3.jpg',
+                    title: 'GRADE REPORT 003',
+                    description: 'Academic performance / Subject: English'
+                },
+                {
+                    id: 4,
+                    src: 'images/nilai/nilai4.jpg',
+                    title: 'GRADE REPORT 004',
+                    description: 'Academic performance / Subject: History'
+                },
+                {
+                    id: 5,
+                    src: 'images/nilai/nilai5.jpg',
+                    title: 'GRADE REPORT 005',
+                    description: 'Academic performance / Subject: Physics'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 5,
+                    src: 'images/nilai/nilai5.jpg',
+                    title: 'GRADE REPORT 005',
+                    description: 'Academic performance / Subject: Physics'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+                {
+                    id: 6,
+                    src: 'images/nilai/nilai6.jpg',
+                    title: 'GRADE REPORT 006',
+                    description: 'Academic performance / Subject: Chemistry'
+                },
+
+            ]
+        };
+
+        // ============================================
+        // STATE MANAGEMENT
+        // ============================================
+
+        let currentImageIndex = 0;
+        let currentTab = 'gallery';
+        let galleryData = [];
+        let nilaiData = [];
+        let activeData = [];
+
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+
+        function isAuthenticated() {
+            return localStorage.getItem(CONFIG.storageKeys.authenticated) === 'true';
+        }
+
+        function setAuthentication(status, username = '') {
+            localStorage.setItem(CONFIG.storageKeys.authenticated, status);
+            if (username) {
+                localStorage.setItem(CONFIG.storageKeys.username, username);
+            }
+        }
+
+        function getUsername() {
+            return localStorage.getItem(CONFIG.storageKeys.username) || 'member';
+        }
+
+        function clearAuthentication() {
+            localStorage.removeItem(CONFIG.storageKeys.authenticated);
+            localStorage.removeItem(CONFIG.storageKeys.username);
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // ============================================
+        // LOGIN LOGIC
+        // ============================================
+
+        function initLoginPage() {
+            if (isAuthenticated()) {
+                showPage('galleryPage');
+                initGalleryPage();
+                return;
+            }
+            
+            const loginForm = document.getElementById('loginForm');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value;
+                
+                if (username === CONFIG.credentials.username && 
+                    password === CONFIG.credentials.password) {
+                    
+                    errorMessage.classList.remove('show');
+                    setAuthentication('true', username);
+                    
+                    const submitBtn = loginForm.querySelector('.btn-submit');
+                    submitBtn.innerHTML = '<span class="btn-text">AUTHENTICATING...</span>';
+                    submitBtn.disabled = true;
+                    
+                    setTimeout(() => {
+                        showPage('galleryPage');
+                        initGalleryPage();
+                        loginForm.reset();
+                        submitBtn.innerHTML = '<span class="btn-text">AUTHENTICATE</span><span class="btn-icon">→</span>';
+                        submitBtn.disabled = false;
+                    }, 800);
+                    
+                } else {
+                    errorText.textContent = 'ACCESS DENIED // Invalid credentials';
+                    errorMessage.classList.add('show');
+                    
+                    setTimeout(() => {
+                        errorMessage.classList.remove('show');
+                    }, 3000);
+                }
+            });
+        }
+
+        // ============================================
+        // GALLERY LOGIC
+        // ============================================
+
+        function initGalleryPage() {
+            if (!isAuthenticated()) {
+                showPage('loginPage');
+                return;
+            }
+            
+            const usernameDisplay = document.getElementById('usernameDisplay');
+            if (usernameDisplay) {
+                usernameDisplay.textContent = getUsername();
+            }
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', handleLogout);
+            }
+            
+            setupTabs();
+            loadGalleryData();
+            setupImageModal();
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                clearAuthentication();
+                showPage('loginPage');
+            }
+        }
+
+        // ============================================
+        // TAB MANAGEMENT
+        // ============================================
+
+        function setupTabs() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const targetTab = this.getAttribute('data-tab');
+                    switchTab(targetTab);
+                });
+            });
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            if (tabName === 'gallery') {
+                document.getElementById('tabGallery').classList.add('active');
+                activeData = galleryData;
+            } else if (tabName === 'nilai') {
+                document.getElementById('tabNilai').classList.add('active');
+                activeData = nilaiData;
+            }
+        }
+
+        // ============================================
+        // GALLERY DATA LOADING
+        // ============================================
+
+        function loadGalleryData() {
+            loadGalleryImages();
+            loadNilaiImages();
+        }
+
+        function loadGalleryImages() {
+            const galleryGrid = document.getElementById('galleryGrid');
+            const loadingState = document.getElementById('loadingStateGallery');
+            const emptyState = document.getElementById('emptyStateGallery');
+            const totalImagesEl = document.getElementById('totalGalleryImages');
+            
+            if (!galleryGrid) return;
+            
+            loadingState.classList.add('show');
+            
+            setTimeout(() => {
+                loadingState.classList.remove('show');
+                
+                galleryData = CONFIG.galleryImages;
+                
+                if (galleryData.length === 0) {
+                    emptyState.classList.add('show');
+                    return;
+                }
+                
+                if (totalImagesEl) {
+                    totalImagesEl.textContent = galleryData.length;
+                }
+                
+                if (currentTab === 'gallery') {
+                    activeData = galleryData;
+                }
+                
+                renderGallery(galleryData, galleryGrid);
+            }, 500);
+        }
+
+        function loadNilaiImages() {
+            const nilaiGrid = document.getElementById('nilaiGrid');
+            const loadingState = document.getElementById('loadingStateNilai');
+            const emptyState = document.getElementById('emptyStateNilai');
+            const totalImagesEl = document.getElementById('totalNilaiImages');
+            
+            if (!nilaiGrid) return;
+            
+            loadingState.classList.add('show');
+            
+            setTimeout(() => {
+                loadingState.classList.remove('show');
+                
+                nilaiData = CONFIG.nilaiImages;
+                
+                if (nilaiData.length === 0) {
+                    emptyState.classList.add('show');
+                    return;
+                }
+                
+                if (totalImagesEl) {
+                    totalImagesEl.textContent = nilaiData.length;
+                }
+                
+                if (currentTab === 'nilai') {
+                    activeData = nilaiData;
+                }
+                
+                renderGallery(nilaiData, nilaiGrid);
+            }, 500);
+        }
+
+        function renderGallery(images, gridElement) {
+            gridElement.innerHTML = '';
+            
+            images.forEach((image, index) => {
+                const galleryItem = document.createElement('div');
+                galleryItem.className = 'gallery-item';
+                galleryItem.innerHTML = `
+                    <div class="gallery-image-wrapper">
+                        <img src="${image.src}" alt="${image.title}" loading="lazy">
+                    </div>
+                    <div class="gallery-item-info">
+                        <h3 class="gallery-item-title">${image.title}</h3>
+                        <p class="gallery-item-description">${image.description}</p>
+                    </div>
+                `;
+                
+                galleryItem.addEventListener('click', () => openImageModal(index));
+                gridElement.appendChild(galleryItem);
+            });
+        }
+
+        // ============================================
+        // IMAGE MODAL
+        // ============================================
+
+        function setupImageModal() {
+            const modal = document.getElementById('imageModal');
+            const closeBtn = document.getElementById('modalClose');
+            const prevBtn = document.getElementById('modalPrev');
+            const nextBtn = document.getElementById('modalNext');
+            
+            if (!modal) return;
+            
+            closeBtn.addEventListener('click', closeImageModal);
+            prevBtn.addEventListener('click', () => navigateImage(-1));
+            nextBtn.addEventListener('click', () => navigateImage(1));
+            
+            modal.querySelector('.modal-overlay').addEventListener('click', closeImageModal);
+            
+            document.addEventListener('keydown', handleKeyboardNavigation);
+        }
+
+        function openImageModal(index) {
+            const modal = document.getElementById('imageModal');
+            currentImageIndex = index;
+            
+            if (currentTab === 'gallery') {
+                activeData = galleryData;
+            } else {
+                activeData = nilaiData;
+            }
+            
+            updateModalContent();
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        function navigateImage(direction) {
+            currentImageIndex += direction;
+            
+            if (currentImageIndex < 0) {
+                currentImageIndex = activeData.length - 1;
+            } else if (currentImageIndex >= activeData.length) {
+                currentImageIndex = 0;
+            }
+            
+            updateModalContent();
+        }
+
+        function updateModalContent() {
+            const image = activeData[currentImageIndex];
+            
+            document.getElementById('modalImage').src = image.src;
+            document.getElementById('modalTitle').textContent = image.title;
+            document.getElementById('modalDescription').textContent = image.description;
+            document.getElementById('modalIndex').textContent = 
+                `Image ${currentImageIndex + 1} of ${activeData.length}`;
+            
+            const prevBtn = document.getElementById('modalPrev');
+            const nextBtn = document.getElementById('modalNext');
+            
+            if (activeData.length <= 1) {
+                prevBtn.disabled = true;
+                nextBtn.disabled = true;
+            } else {
+                prevBtn.disabled = false;
+                nextBtn.disabled = false;
+            }
+        }
+
+        function handleKeyboardNavigation(e) {
+            const modal = document.getElementById('imageModal');
+            if (!modal.classList.contains('show')) return;
+            
+            switch(e.key) {
+                case 'Escape':
+                    closeImageModal();
+                    break;
+                case 'ArrowLeft':
+                    navigateImage(-1);
+                    break;
+                case 'ArrowRight':
+                    navigateImage(1);
+                    break;
+            }
+        }
+
+        // ============================================
+        // INISIALISASI
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initLoginPage();
+            console.log('Secure Gallery System Initialized');
+            console.log('Login: member / anggot@cbt');
+        });
+    </script>
+</body>
+</html>
